@@ -6,24 +6,23 @@ import { randomBytes, createHmac } from "node:crypto";
 
 const router = express.Router();
 
+//patch request
+router.patch("/", async (req, res) => {
+  const user = req.user;
+  if(!user){
+    return res.status(401).json({error : "You are not logged in"});
+  }
+  const {name} = req.body;
+  await db.update(usersTable).set({name}).where(eq(usersTable.id , user.id))
+
+  return res.json({status : "Success"})
+});
+
+//get the logged in user
 router.get("/", async (req, res) => {
-  const sessionId = req.headers["session-id"];
-  if (!sessionId)
-    return res.status(401).json({ error: "You are not logged in" });
-  const [data] = await db
-    .select({
-      id: userSessions.id,
-      userId: userSessions.userId,
-      name: usersTable.name,
-      email: usersTable.email,
-    })
-    .from(userSessions)
-    .rightJoin(usersTable, eq(usersTable.id, userSessions.userId))
-    .where((table) => eq(table.id, sessionId));
-
-  if (!data) return res.status(401).json({ error: "You are not logged in" });
-
-  return res.json({data})
+  const user = req.user;
+  if (!user) return res.status(401).json({ error: "You are not logged in" });
+  return res.json({ user });
 });
 
 //signup
