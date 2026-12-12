@@ -1,10 +1,30 @@
 import express from "express";
 import db from "../db/index.js";
-import { usersTable ,userSessions} from "../db/schema.js";
+import { usersTable, userSessions } from "../db/schema.js";
 import { eq } from "drizzle-orm";
 import { randomBytes, createHmac } from "node:crypto";
 
 const router = express.Router();
+
+router.get("/", async (req, res) => {
+  const sessionId = req.headers["session-id"];
+  if (!sessionId)
+    return res.status(401).json({ error: "You are not logged in" });
+  const [data] = await db
+    .select({
+      id: userSessions.id,
+      userId: userSessions.userId,
+      name: usersTable.name,
+      email: usersTable.email,
+    })
+    .from(userSessions)
+    .rightJoin(usersTable, eq(usersTable.id, userSessions.userId))
+    .where((table) => eq(table.id, sessionId));
+
+  if (!data) return res.status(401).json({ error: "You are not logged in" });
+
+  return res.json({data})
+});
 
 //signup
 router.post("/signup", async (req, res) => {
@@ -47,7 +67,7 @@ router.post("/login", async (req, res) => {
   const { email, password } = req.body;
   const [existingUser] = await db
     .select({
-        id : usersTable.id,
+      id: usersTable.id,
       email: usersTable.email,
       salt: usersTable.salt,
       password: usersTable.password,
@@ -70,10 +90,13 @@ router.post("/login", async (req, res) => {
     return res.status(401).json({ error: "Invalid Password" });
 
   //Generate a session for user
-  const [session] = await db.insert(userSessions).values({
-    userId : existingUser.id,
-  }).returning({id:userSessions.id})
-  return res.json({status : 'Successful Login',sessionId : session.id})
+  const [session] = await db
+    .insert(userSessions)
+    .values({
+      userId: existingUser.id,
+    })
+    .returning({ id: userSessions.id });
+  return res.json({ status: "Successful Login", sessionId: session.id });
 });
 
 export default router;
