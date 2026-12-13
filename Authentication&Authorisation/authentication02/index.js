@@ -1,8 +1,7 @@
 import express from "express";
-import db from "./db/index.js";
 import { usersTable, userSessions } from "./db/schema.js";
-import { eq } from "drizzle-orm";
 import jwt from "jsonwebtoken";
+import adminRouter from './routes/admin.route.js'
 import userRouter from "./routes/user.routes.js";
 
 const app = express();
@@ -34,6 +33,8 @@ app.use(async (req, res, next) => {
 });
 
 app.use("/user", userRouter);
+
+app.use('/admin' , adminRouter);
 
 app.get("/", (req, res) => {
   return res.json({ status: "Server is Up and running" });
