@@ -3,19 +3,20 @@ import db from "../db/index.js";
 import { usersTable, userSessions } from "../db/schema.js";
 import { eq } from "drizzle-orm";
 import { randomBytes, createHmac } from "node:crypto";
+import jwt from "jsonwebtoken";
 
 const router = express.Router();
 
 //patch request
 router.patch("/", async (req, res) => {
   const user = req.user;
-  if(!user){
-    return res.status(401).json({error : "You are not logged in"});
+  if (!user) {
+    return res.status(401).json({ error: "You are not logged in" });
   }
-  const {name} = req.body;
-  await db.update(usersTable).set({name}).where(eq(usersTable.id , user.id))
+  const { name } = req.body;
+  await db.update(usersTable).set({ name }).where(eq(usersTable.id, user.id));
 
-  return res.json({status : "Success"})
+  return res.json({ status: "Success" });
 });
 
 //get the logged in user
@@ -88,14 +89,16 @@ router.post("/login", async (req, res) => {
   if (newHash != existingHash)
     return res.status(401).json({ error: "Invalid Password" });
 
-  //Generate a session for user
-  const [session] = await db
-    .insert(userSessions)
-    .values({
-      userId: existingUser.id,
-    })
-    .returning({ id: userSessions.id });
-  return res.json({ status: "Successful Login", sessionId: session.id });
+  const payload = {
+    id: existingUser.id,
+    name: existingUser.name,
+    email: existingUser.email,
+    name: existingUser.name,
+  };
+
+  const token = jwt.sign(payload, process.env.JWT_SECRET , {expiresIn: "1m"});
+
+  return res.json({ status: "success", token });
 });
 
 export default router;
