@@ -1,10 +1,11 @@
 import express from "express";
 import db from "../db/index.js";
 import { usersTable } from "../db/schema.js";
+import { ensureAuthenticated } from "../middleware/auth.middleware.js";
 
 const router = express.Router();
 
-router.get("/users", async (req, res) => {
+router.get("/users", ensureAuthenticated, async (req, res, next) => {
   const users = await db
     .select({
       id: usersTable.id,
