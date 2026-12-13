@@ -27,3 +27,14 @@ export const ensureAuthenticated = async (req,res,next) => {
     }
     next();
 }
+
+
+// role : ADMIN | USER
+export const restrictToRole = (role) => {
+    return function (req,res,next) {
+        if(req.user.role !== role){
+            return res.status(401).json({error : 'You are not authorised to access this resource'});
+        }
+        return next();
+    }
+}
