@@ -1,0 +1,15 @@
+import jwt from "jsonwebtoken";
+import { userTokenSchema } from "../validations/token.validation.js";
+
+const JWT_SECRET = process.env.JWT_SECRET;
+
+export async function createUserToken(payload) {
+  const validationResult = await userTokenSchema.safeParseAsync(payload);
+  if (validationResult.error) {
+    throw new Error(validationResult.error.message);
+  }
+
+  const payloadValidated = validationResult.data;
+  const token = jwt.sign(payloadValidated, JWT_SECRET);
+  return token;
+}
