@@ -41,6 +41,15 @@ router.post("/shorten", ensureAuthenticated, async (req, res) => {
   });
 });
 
+router.get("/codes", async (req, res) => {
+  const codes = await db
+    .select()
+    .from(urlsTable)
+    .where(eq(urlsTable.userId, req.user.id));
+
+  return res.json({ codes });
+});
+
 router.get("/:shortCode", async (req, res) => {
   const code = req.params.shortCode;
 
@@ -55,7 +64,7 @@ router.get("/:shortCode", async (req, res) => {
     return res.status(404).json({ error: `invalid URL` });
   }
 
-  res.redirect(result.targetURL)
+  res.redirect(result.targetURL);
 });
 
 export default router;
