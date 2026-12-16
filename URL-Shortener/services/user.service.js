@@ -1,5 +1,6 @@
-import {} from "../db/index.js";
+import {db} from "../db/index.js";
 import { usersTable } from "../models/user.model.js";
+import { eq } from "drizzle-orm";
 
 export async function getUserByEmail(email) {
   const [existingUser] = await db
