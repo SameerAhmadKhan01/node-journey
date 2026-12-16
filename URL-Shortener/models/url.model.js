@@ -1,0 +1,25 @@
+import {
+  pgTable,
+  uuid,
+  varchar,
+  text,
+  timestamp,
+  PgUpdateBase,
+} from "drizzle-orm/pg-core";
+import { usersTable } from "./user.model";
+
+export const urlsTable = pgTable("urls", {
+  id: uuid().primaryKey().defaultRandom(),
+
+  shortCode: varchar("code", { length: 155 }).notNull().unique(),
+
+  userId: uuid("user_id")
+    .references(() => usersTable.id)
+    .notNull(),
+
+  targetURL: text("target_url").notNull(),
+
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+
+  updatedAt: timestamp("updated_at").$onUpdate(() => new Date()),
+});
